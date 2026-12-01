@@ -2,6 +2,7 @@ import { RANKS } from './card';
 import type {
   HandClass,
   HandMix,
+  HeroPosition,
   Matchup,
   QuizAction,
   Quiz3betQuestion,
@@ -64,6 +65,15 @@ export function showsMix(verdict: Verdict, mix: HandMix): boolean {
 
 /** データのあるマッチアップ一覧 */
 export const MATCHUPS = Object.keys(MIX_TABLES) as Matchup[];
+
+/** 選べる自分のポジション（アクション順） */
+export const HERO_POSITIONS: HeroPosition[] = ['HJ', 'CO', 'BTN', 'SB', 'BB'];
+
+/** 自分のポジションで出題するマッチアップを絞る（'all' は全部） */
+export function matchupsForHero(hero: HeroPosition | 'all'): Matchup[] {
+  if (hero === 'all') return MATCHUPS;
+  return MATCHUPS.filter((m) => m.startsWith(`${hero}_vs_`));
+}
 
 /**
  * 13x13 のレンジ表の (行, 列) にあるハンドクラス。

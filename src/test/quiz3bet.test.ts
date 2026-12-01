@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import type { HandMix } from '../types/quiz3bet';
 import {
+  HERO_POSITIONS,
   MATCHUPS,
+  matchupsForHero,
   classify,
   correctActions,
   generateQuestion,
@@ -136,6 +138,25 @@ describe('quizCandidates', () => {
   it('全マッチアップで出題対象がある', () => {
     for (const m of MATCHUPS) {
       expect(quizCandidates(m).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('matchupsForHero', () => {
+  it('all は全マッチアップ', () => {
+    expect(matchupsForHero('all')).toEqual(MATCHUPS);
+  });
+
+  it('自分のポジションのマッチアップだけに絞る', () => {
+    expect(matchupsForHero('HJ')).toEqual(['HJ_vs_UTG']);
+    expect([...matchupsForHero('BB')].sort()).toEqual(
+      ['BB_vs_UTG', 'BB_vs_HJ', 'BB_vs_CO', 'BB_vs_BTN', 'BB_vs_SB'].sort(),
+    );
+  });
+
+  it('選べるポジションはどれも出題対象がある', () => {
+    for (const hero of HERO_POSITIONS) {
+      expect(matchupsForHero(hero).length).toBeGreaterThan(0);
     }
   });
 });

@@ -2,12 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type {
   HandMix,
+  HeroPosition,
   QuizAction,
   Quiz3betQuestion,
   Quiz3betResult,
   Verdict,
 } from '../types/quiz3bet';
-import { correctActions, generateQuestion, judge, showsMix } from '../utils/quiz3bet';
+import {
+  HERO_POSITIONS,
+  correctActions,
+  generateQuestion,
+  judge,
+  matchupsForHero,
+  showsMix,
+} from '../utils/quiz3bet';
 
 /** 回答アクションの日本語ラベル */
 const ACTION_LABEL: Record<QuizAction, string> = {
@@ -97,6 +105,8 @@ export default function Quiz3betPage() {
     };
   }, []);
 
+  // 出題する自分のポジション（'all' は全部。リロードで全部に戻る）
+  const [hero, setHero] = useState<HeroPosition | 'all'>('all');
   const [question, setQuestion] = useState<Quiz3betQuestion>(() => generateQuestion());
   const [result, setResult] = useState<Quiz3betResult | null>(null);
   // セッション中の集計（メモリのみ。リロードで消える）
@@ -120,8 +130,14 @@ export default function Quiz3betPage() {
   };
 
   const handleNext = () => {
-    setQuestion(generateQuestion());
+    setQuestion(generateQuestion(Math.random, matchupsForHero(hero)));
     setResult(null);
+  };
+
+  // ポジションを切り替える。未回答なら今の問題もすぐ差し替え、回答後なら次の問題から反映する
+  const selectHero = (h: HeroPosition | 'all') => {
+    setHero(h);
+    if (!result) setQuestion(generateQuestion(Math.random, matchupsForHero(h)));
   };
 
   const resetStats = () => {
@@ -159,6 +175,33 @@ export default function Quiz3betPage() {
             リセット
           </button>
         )}
+      </div>
+
+      {/* 自分のポジションの選択 */}
+      <div role="group" aria-label="自分のポジション" style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+        {(['all', ...HERO_POSITIONS] as const).map((h) => {
+          const selected = hero === h;
+          return (
+            <button
+              key={h}
+              onClick={() => selectHero(h)}
+              aria-pressed={selected}
+              style={{
+                flex: 1,
+                padding: '8px 0',
+                fontSize: 14,
+                fontWeight: 700,
+                borderRadius: 'var(--radius)',
+                cursor: 'pointer',
+                border: `1px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                background: selected ? 'var(--color-primary)' : 'var(--color-surface)',
+                color: selected ? '#fff' : 'var(--color-text)',
+              }}
+            >
+              {h === 'all' ? '全部' : h}
+            </button>
+          );
+        })}
       </div>
 
       {/* 出題 */}
@@ -209,8 +252,27 @@ export default function Quiz3betPage() {
           </div>
         ) : (
           <div style={{ marginTop: 16, textAlign: 'center' }}>
+            {/* 指を動かさずに続けられるよう、選択肢ボタンと同じ位置・高さに置く */}
+            <button
+              onClick={handleNext}
+              style={{
+                display: 'block',
+                width: '100%',
+                padding: '16px 0',
+                fontSize: 16,
+                fontWeight: 700,
+                color: '#fff',
+                background: 'var(--color-primary)',
+                border: 'none',
+                borderRadius: 'var(--radius)',
+                cursor: 'pointer',
+              }}
+            >
+              次へ
+            </button>
             <div
               style={{
+                marginTop: 14,
                 fontSize: 18,
                 fontWeight: 700,
                 color: result.correct ? 'var(--color-success)' : 'var(--color-danger)',
@@ -235,23 +297,6 @@ export default function Quiz3betPage() {
                 {mixText(result.question.mix)}
               </div>
             )}
-
-            <button
-              onClick={handleNext}
-              style={{
-                marginTop: 16,
-                padding: '14px 32px',
-                fontSize: 16,
-                fontWeight: 700,
-                color: '#fff',
-                background: 'var(--color-primary)',
-                border: 'none',
-                borderRadius: 'var(--radius)',
-                cursor: 'pointer',
-              }}
-            >
-              次へ
-            </button>
           </div>
         )}
       </div>

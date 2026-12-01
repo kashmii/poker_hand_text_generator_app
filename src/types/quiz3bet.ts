@@ -19,6 +19,9 @@ export type Matchup =
   | 'SB_vs_HJ'
   | 'BB_vs_HJ';
 
+/** 自分（3bet する側）のポジション */
+export type HeroPosition = 'HJ' | 'CO' | 'BTN' | 'SB' | 'BB';
+
 /**
  * 169 のハンドクラス表記。
  * - ペア: 'AA' / 'KK' / '22' ...

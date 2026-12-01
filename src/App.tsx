@@ -10,6 +10,7 @@ import DevHistoryPage from './pages/DevHistoryPage';
 import PrivacyPage from './pages/PrivacyPage';
 import SettingsPage from './pages/SettingsPage';
 import OAuthConsentPage from './pages/OAuthConsentPage';
+import Quiz3betPage from './pages/Quiz3betPage';
 import './App.css';
 
 export default function App() {
@@ -30,6 +31,8 @@ export default function App() {
               <Route path="/oauth/consent" element={<OAuthConsentPage />} />
               {/* DEV 専用: ログイン・API なしで履歴画面の見た目を確認する（本番ではsetupへ流れる） */}
               {import.meta.env.DEV && <Route path="/dev/history" element={<DevHistoryPage />} />}
+              {/* 3bet 練習クイズ（隠しページ）。ナビにリンクは出さず noindex。遠征先のプレビューでも使うので本番ビルドにも含める */}
+              <Route path="/dev/3bet" element={<Quiz3betPage />} />
               {/* ルート or 不明なパスはsetupへ */}
               <Route path="*" element={<Navigate to="/setup" replace />} />
             </Routes>
